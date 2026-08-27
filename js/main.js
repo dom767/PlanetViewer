@@ -107,6 +107,7 @@ async function main() {
     focused = null;
     scene.setFocusedSystem(null);
     hud.setSelection("Free flight", length3(camera.position), false);
+    syncFocusUrl(null);
   };
   /** @type {{ system: object, normName: string }[]} */
   let systemSearchIndex = [];
@@ -121,6 +122,49 @@ async function main() {
   /** @type {TourPicker | null} */
   let tourPicker = null;
   let exploringFreely = false;
+
+  function normalizeFocusName(name) {
+    return String(name).toUpperCase().replace(/\s+/g, "");
+  }
+
+  /** Resolve ?focus= from exact name/alias, then case-insensitive, then unique prefix. */
+  function resolveFocusParam(raw) {
+    if (raw == null) return null;
+    const decoded = String(raw).trim();
+    if (!decoded) return null;
+    const byExact = catalog.byName.get(decoded);
+    if (byExact) return byExact;
+
+    const norm = normalizeFocusName(decoded);
+    if (!norm) return null;
+    /** @type {Map<number, { system: object, exact: boolean }>} */
+    const byId = new Map();
+    for (const it of systemSearchIndex) {
+      const exact = it.normName === norm;
+      const prefix = norm.length >= 2 && it.normName.startsWith(norm);
+      if (!exact && !prefix) continue;
+      const prev = byId.get(it.system.id);
+      if (!prev) byId.set(it.system.id, { system: it.system, exact });
+      else if (exact) prev.exact = true;
+    }
+    const matches = [...byId.values()];
+    const exactMatches = matches.filter((m) => m.exact);
+    if (exactMatches.length === 1) return exactMatches[0].system;
+    if (exactMatches.length === 0 && matches.length === 1) return matches[0].system;
+    return null;
+  }
+
+  function syncFocusUrl(system) {
+    const url = new URL(window.location.href);
+    if (system?.name) {
+      if (url.searchParams.get("focus") === system.name) return;
+      url.searchParams.set("focus", system.name);
+    } else {
+      if (!url.searchParams.has("focus")) return;
+      url.searchParams.delete("focus");
+    }
+    history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }
 
   function pickAtCss(sx, sy) {
     const rect = canvas.getBoundingClientRect();
@@ -223,6 +267,7 @@ async function main() {
     if (!note) note = system.note;
     hud.setSelection(system.label ?? system.name, system.distPc, true, note?.text, system.name);
     updateTourHud();
+    syncFocusUrl(system);
 
     // On mobile, map taps focus only; Info opens via the nav tab (or when
     // already open, refresh contents for the newly focused system).
@@ -387,7 +432,23 @@ async function main() {
     hud.onChangeTour = () => openTourPicker({ blocking: false });
 
     loading.classList.add("hidden");
-    openTourPicker({ blocking: true });
+    const focusRaw = new URLSearchParams(window.location.search).get("focus");
+    const deepLink = resolveFocusParam(focusRaw);
+    if (deepLink) {
+      exploringFreely = true;
+      catalog.clearActiveTour();
+      scene.setNotableSystems([]);
+      updateTourHud();
+      chrome?.closeSettings();
+      chrome?.closeSearch();
+      selectSystem(deepLink, { openInfo: !!chrome?.isWide });
+    } else {
+      if (focusRaw) {
+        console.warn(`Unknown focus target: ${focusRaw}`);
+        syncFocusUrl(null);
+      }
+      openTourPicker({ blocking: true });
+    }
     console.info(`Loaded ${starCount} host systems / ${planetCount} planets (WebGPU)`);
   } catch (err) {
     console.error(err);
