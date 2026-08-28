@@ -1,6 +1,6 @@
 # Graphical app guide
 
-General principles for Baffled Cat / Highpersonic **browser prototypes** — interactive maps, viewers, and visual tools. Copy this file into new projects alongside [deploy_guide.md](deploy_guide.md) and [STYLE_GUIDE.md](STYLE_GUIDE.md).
+General principles for **Baffled Cat browser prototypes** — interactive maps, viewers, and visual tools. Copy this file into new projects alongside [deploy_guide.md](deploy_guide.md) and [STYLE_GUIDE.md](STYLE_GUIDE.md).
 
 Each project adds its own README, `rendering.md` (if GPU-heavy), and `deploy.md` for specifics. This guide is the shared baseline.
 
@@ -242,7 +242,7 @@ Do not duplicate rendering formulas in README; link to `rendering.md`.
 
 | Situation | Allow |
 | --- | --- |
-| Panorama / editor app (e.g. Vulcan) | Web Worker, larger assets, more tooling |
+| Panorama / editor app (e.g. Highpersonic) | Web Worker, larger assets, more tooling |
 | Need hot reload for shader iteration | Vite or esbuild watch — dev only |
 | 2D-only tool | Canvas 2D or SVG instead of WebGPU |
 | Team already on React for this product line | React — but not the default for a new graphical prototype |

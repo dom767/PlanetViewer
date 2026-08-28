@@ -1,6 +1,6 @@
 # Static export and deploy guide
 
-Reusable pattern for Baffled Cat / Highpersonic browser apps: produce a versioned static build locally, then optionally upload to S3 (or compatible object storage) with sensible cache headers.
+Reusable pattern for **Baffled Cat browser prototypes**: produce a versioned static build locally, then optionally upload to S3 (or compatible object storage) with sensible cache headers.
 
 Each project keeps its own `deploy.md` (or README section) for app-specific paths, data sources, and smoke-test checklists. This guide covers the shared mechanics.
 

@@ -4,7 +4,7 @@ Shared mechanics (version folders, S3 cache headers, bundling, upload verificati
 
 This document covers **PlanetViewer-specific** packaging and hosting: a browser WebGPU app that ships as static files (HTML, CSS, JS, and the exoplanet catalog JSON).
 
-PlanetViewer is simpler than apps like Vulcan (no Web Worker, no large panorama packages, no editor), but it is still an **ES-module** graph — do not concatenate scripts as globals. Keep the shared Highpersonic/Vulcan versioning + S3 stages; use a small module bundler for `js/`.
+PlanetViewer is simpler than heavier prototypes such as Highpersonic (no Web Worker, no large panorama packages, no editor), but it is still an **ES-module** graph — do not concatenate scripts as globals. Follow the shared Baffled Cat export versioning + S3 stages; use a small module bundler for `js/`.
 
 Use this as the blueprint for implementing `export-static` tooling in this repo.
 
@@ -323,7 +323,7 @@ Do **not** use esbuild’s JSON loader to inline the entire catalog into the JS 
 ### Bundler requirements
 
 1. **ESM graph** — `js/main.js` pulls camera, catalog, WebGPU passes, UI via `import`. Use esbuild/Rollup/Vite; do not concatenate with `;\n`.
-2. **No worker emit** — unlike Vulcan, there is nothing to place beside the bundle for `new Worker(...)`.
+2. **No worker emit** — unlike heavier prototypes (e.g. Highpersonic), there is nothing to place beside the bundle for `new Worker(...)`.
 3. **Catalog stays external** — production fetches `data/*.json.gz` (local dev uses plain `.json`); paths must resolve relative to the page URL.
 4. **Subpath hosting** — use relative URLs only (`data/...`, `app.bundle.min.js`), never root-absolute `/data/...`, unless you also set a base href strategy.
 5. **No NASA TAP in the browser** — production only serves the snapshot baked into the export. Refresh catalogs separately with `Fetch-Data.cmd` / `npm run fetch-data` before packaging.
