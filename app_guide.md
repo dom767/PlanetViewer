@@ -1,6 +1,6 @@
 # Graphical app guide
 
-General principles for **Baffled Cat browser prototypes** — interactive maps, viewers, and visual tools. Copy this file into new projects alongside [deploy_guide.md](deploy_guide.md) and [STYLE_GUIDE.md](STYLE_GUIDE.md).
+General principles for **Baffled Cat browser prototypes** — interactive maps, viewers, and visual tools. Copy this file into new projects alongside [deploy_guide.md](deploy_guide.md) and [style_guide.md](style_guide.md).
 
 Each project adds its own README, `rendering.md` (if GPU-heavy), and `deploy.md` for specifics. This guide is the shared baseline.
 
@@ -51,7 +51,7 @@ myapp/
   rendering.md            # Optional: how the look is achieved (for reproduction)
   deploy.md               # Project-specific deploy notes
   deploy_guide.md         # Shared export/upload pattern
-  STYLE_GUIDE.md          # Shared visual language
+  style_guide.md          # Shared visual language
   app_guide.md            # This file
 ```
 
@@ -86,7 +86,7 @@ Keep folders **flat and named by job**, not by pattern buzzwords (`controllers/`
 - Respect `prefers-reduced-motion: reduce` — collapse transitions globally.
 - Visible `:focus-visible` outlines (amber in Baffled Cat theme).
 
-Visual tokens and typography: follow **STYLE_GUIDE.md**.
+Visual tokens and typography: follow **style_guide.md**.
 
 ---
 
@@ -211,7 +211,7 @@ Follow **[deploy_guide.md](deploy_guide.md)**:
 | Doc | Purpose |
 | --- | --- |
 | `app_guide.md` | Cross-project principles (this file) |
-| `STYLE_GUIDE.md` | Colours, type, motion, layout |
+| `style_guide.md` | Colours, type, motion, layout |
 | `deploy_guide.md` | Export/upload mechanics |
 | `README.md` | What the app is, controls, quick start |
 | `deploy.md` | This app’s bucket, prefix, smoke tests |
