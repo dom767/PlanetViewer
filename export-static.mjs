@@ -129,6 +129,17 @@ async function main() {
   console.log(`Using existing data/ snapshots (run npm run fetch-data to refresh).`);
   console.log(`Exporting to Export/Version${n}/`);
   await build(dir, n);
+
+  const manifest = {
+    version: n,
+    dir: `Export/Version${n}`,
+    exportedAt: new Date().toISOString(),
+  };
+  await writeFile(
+    join(EXPORT_ROOT, "latest.json"),
+    `${JSON.stringify(manifest, null, 2)}\n`
+  );
+  console.log(`Wrote Export/latest.json (version ${n})`);
   console.log(`Done → ${dir}`);
   console.log(`Smoke-test: npx --yes serve "Export/Version${n}" -p 8080`);
 }

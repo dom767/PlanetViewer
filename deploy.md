@@ -122,7 +122,7 @@ Source tree
 .\Export-Static.ps1 -SkipUpload
 
 # Export + upload to a custom location
-.\Export-Static.ps1 -S3Bucket "example.com" -S3Prefix "planetviewer/"
+.\Export-Static.ps1 -S3Bucket "example.com" -S3Prefix "exoplanetviewer/"
 ```
 
 Or call the packager directly:
@@ -214,7 +214,7 @@ const v = self.__PLANETVIEWER_ASSET_VERSION__;
 // local:      data/exoplanets.json
 ```
 
-Page-relative paths (no leading `/`) so the app works at site root **or** a subpath such as `/planetviewer/`.
+Page-relative paths (no leading `/`) so the app works at site root **or** a subpath such as `/exoplanetviewer/`.
 
 ### 6–7. Copy data and prune
 
@@ -333,7 +333,7 @@ Do **not** use esbuild’s JSON loader to inline the entire catalog into the JS 
 | Parameter | Suggested PlanetViewer default |
 | --- | --- |
 | Bucket | `baffledcat.com` (confirm before first upload) |
-| Prefix | `planetviewer/` |
+| Prefix | `exoplanetviewer/` (public URL: `https://baffledcat.com/exoplanetviewer/`) |
 | Skip flag | `-SkipUpload` |
 
 Print the exact `aws s3 sync` / `aws s3 cp` commands at the end of a local export even when upload is skipped.
@@ -358,7 +358,7 @@ npm run build              # same as export-static; packages existing data/
 npm run export-static
 .\Fetch-Data.cmd
 .\Export-Static.ps1 -SkipUpload
-.\Export-Static.cmd        # export + upload to s3://baffledcat.com/planetviewer/
+.\Export-Static.cmd        # export + upload to s3://baffledcat.com/exoplanetviewer/
 ```
 
 Catalog import is **separate** from export. Run `fetch-data` / `Fetch-Data.cmd` when TAP is reachable and you want newer snapshots.

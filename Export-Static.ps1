@@ -1,7 +1,7 @@
 param(
   [switch]$SkipUpload,
   [string]$S3Bucket = "baffledcat.com",
-  [string]$S3Prefix = "planetviewer/"
+  [string]$S3Prefix = "exoplanetviewer/"
 )
 
 $ErrorActionPreference = "Stop"
@@ -46,22 +46,39 @@ try {
     throw "node export-static.mjs failed with exit code $LASTEXITCODE"
   }
 
-  $versions = Get-ChildItem -Path "Export" -Directory -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -match '^Version(\d+)$' } |
-    ForEach-Object {
-      [PSCustomObject]@{
-        Dir = $_.FullName
-        N = [int]($_.Name -replace 'Version','')
-      }
-    } |
-    Sort-Object N
+  $manifestPath = Join-Path "Export" "latest.json"
+  $latest = $null
+  if (Test-Path $manifestPath) {
+    $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+    $manifestDir = Join-Path $PSScriptRoot ($manifest.dir -replace '/', '\')
+    if (-not (Test-Path $manifestDir)) {
+      throw "Export manifest points to missing folder: $($manifest.dir)"
+    }
+    $latest = [PSCustomObject]@{
+      Dir = $manifestDir
+      N = [int]$manifest.version
+    }
+    Write-Host "Export manifest: $($manifest.dir) (exported $($manifest.exportedAt))" -ForegroundColor Green
+  }
+  else {
+    Write-Warning "Export/latest.json missing - falling back to highest Export/VersionN folder."
+    $versions = Get-ChildItem -Path "Export" -Directory -ErrorAction SilentlyContinue |
+      Where-Object { $_.Name -match '^Version(\d+)$' } |
+      ForEach-Object {
+        [PSCustomObject]@{
+          Dir = $_.FullName
+          N = [int]($_.Name -replace 'Version','')
+        }
+      } |
+      Sort-Object N
 
-  if (-not $versions) {
-    throw "No Export/VersionN folder found after export."
+    if (-not $versions) {
+      throw "No Export/VersionN folder found after export."
+    }
+    $latest = $versions[-1]
   }
 
-  $latest = $versions[-1]
-  Write-Host "Latest export: Export/Version$($latest.N)" -ForegroundColor Green
+  Write-Host "Upload source: Export/Version$($latest.N)" -ForegroundColor Green
 
   # Catalogs are pre-gzipped (*.json.gz). Serve as application/gzip WITHOUT
   # Content-Encoding so the browser leaves bytes compressed for DecompressionStream.
@@ -94,7 +111,23 @@ try {
     Invoke-Expression $htmlCmd
     if ($LASTEXITCODE -ne 0) { throw "s3 cp index.html failed" }
 
+    $publicBase = "https://$S3Bucket/$($S3Prefix.TrimEnd('/'))"
     Write-Host "Upload complete -> s3://$S3Bucket/$S3Prefix" -ForegroundColor Green
+    Write-Host "Public URL: $publicBase/index.html" -ForegroundColor Green
+
+    $verifyUrl = "$publicBase/index.html"
+    Write-Host "Verifying remote version at $verifyUrl ..." -ForegroundColor Cyan
+    $remoteHtml = (Invoke-WebRequest -Uri $verifyUrl -UseBasicParsing).Content
+    if ($remoteHtml -match '__PLANETVIEWER_ASSET_VERSION__="(\d+)"') {
+      $remoteVersion = $Matches[1]
+      if ($remoteVersion -ne "$($latest.N)") {
+        throw "Remote index.html reports version $remoteVersion, expected $($latest.N)."
+      }
+      Write-Host "Verified live version $($latest.N) at $verifyUrl" -ForegroundColor Green
+    }
+    else {
+      Write-Warning "Could not parse __PLANETVIEWER_ASSET_VERSION__ from $verifyUrl"
+    }
   }
 }
 catch {
