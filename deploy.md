@@ -1,6 +1,8 @@
 # Static export and deploy pattern (PlanetViewer)
 
-This document describes packaging and hosting for **PlanetViewer**: a browser WebGPU app that ships as static files (HTML, CSS, JS, and the exoplanet catalog JSON). The goal is a repeatable local export that produces a clean, versioned distribution folder, then optionally uploads it to object storage.
+Shared mechanics (version folders, S3 cache headers, bundling, upload verification) live in **[deploy_guide.md](deploy_guide.md)** — copy that file into other projects as the common pattern.
+
+This document covers **PlanetViewer-specific** packaging and hosting: a browser WebGPU app that ships as static files (HTML, CSS, JS, and the exoplanet catalog JSON).
 
 PlanetViewer is simpler than apps like Vulcan (no Web Worker, no large panorama packages, no editor), but it is still an **ES-module** graph — do not concatenate scripts as globals. Keep the shared Highpersonic/Vulcan versioning + S3 stages; use a small module bundler for `js/`.
 
