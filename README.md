@@ -56,11 +56,11 @@ node scripts/fetch-nearby-stars.mjs
 # Local dashboard (port 8766): Catalog-Import.cmd  or  npm run catalog-import
 ```
 
-Then package a release from the existing snapshots:
+Commit your changes, then package and serve the existing snapshots locally:
 
 ```bash
-npm run export-static
-# Windows: Export-Static.cmd
+npm run deploy-local
+# Windows: DeployLocal.cmd
 ```
 
 **Nearby stars toggle:** Gaia DR3 stars within **30 pc** of Sol (60 pc diameter) that are not near a known exoplanet host. Off by default; enable with “Nearby stars (≤30 pc)” under Settings.
@@ -94,3 +94,5 @@ scripts/fetch-exoplanets.mjs
 ## WebGPU notes
 
 Stars use **additive** blending; planets, orbits, and the hover ring use **premultiplied alpha**. Soft discs are screen-space billboard quads (WebGPU has no reliable point sprites). Depth is tested but not written for transparent passes so overlapping glows composite correctly.
+
+Repository commands: `RunLocal.cmd` serves source via `StartServer.cmd`; `DeployLocal.cmd` packages a clean checkout; `DeployProd.cmd` is human-only. See [deploy.md](deploy.md). Set `PORT` to override the usual port 8080.

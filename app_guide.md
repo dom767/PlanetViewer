@@ -147,7 +147,7 @@ Authoritative rendering detail belongs in **`rendering.md`** per project, not in
 ### Snapshot model
 
 - **Production never calls live APIs.** Fetch upstream data in Node scripts (`scripts/fetch-*.mjs`), write JSON to `data/`, commit or regenerate before export.
-- Separate **`npm run fetch-data`** from **`npm run export-static`**. A flaky TAP/API must not block a release build.
+- Separate **`npm run fetch-data`** from **`npm run deploy-local`**. A flaky TAP/API must not block a release build.
 
 ### Loader contract
 
@@ -183,8 +183,8 @@ npx serve -p 8080
 npm run fetch-data
 
 # Release folder
-npm run export-static
-# Windows: Export-Static.cmd
+npm run deploy-local
+# Windows: DeployLocal.cmd
 ```
 
 - **`Start.cmd` / `Stop.cmd`** optional for local server; never ship them.
@@ -198,7 +198,7 @@ npm run export-static
 Follow **[deploy_guide.md](deploy_guide.md)**:
 
 - `Export/VersionN` incrementing folders.
-- `Export/latest.json` manifest.
+- `build.json` manifest inside each output folder.
 - esbuild ESM bundle, HTML rewrite, gzip data.
 - S3 sync with long cache on assets, short cache on `index.html`.
 - Verify live version matches after upload.
@@ -232,7 +232,7 @@ Do not duplicate rendering formulas in README; link to `rendering.md`.
 - [ ] Loader supports dev JSON and production gzip + version stamp
 - [ ] STYLE_GUIDE tokens used (or documented divergence)
 - [ ] `prefers-reduced-motion` respected
-- [ ] `export-static.mjs` + `Export-Static.ps1` wired per deploy_guide
+- [ ] `actions/{RunLocal,DeployLocal,DeployProd}.mjs` and `actions/lib/build.mjs` wired per deploy.md
 - [ ] `deploy.md` lists public URL, smoke tests, and app-specific globals
 - [ ] Optional `rendering.md` if the visual output is non-obvious
 

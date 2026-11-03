@@ -12,9 +12,10 @@
     "fetch-system-images": "node scripts/fetch-system-images.mjs",
     "probe-dashboard": "node tools/system-image-probe/server.mjs",
     "catalog-import": "node tools/catalog-import/server.mjs",
-    "export-static": "node export-static.mjs",
-    "build": "node export-static.mjs",
-    "start": "npx --yes serve -p 8080"
+    "start": "StartServer.cmd",
+    "run-local": "node actions/RunLocal.mjs",
+    "deploy-local": "node actions/DeployLocal.mjs",
+    "deploy-prod": "node actions/DeployProd.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
