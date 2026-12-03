@@ -20,7 +20,7 @@ Catalog refresh is separate: run `npm run fetch-data` / `Fetch-Data.cmd`, and `n
 
 ## Production destination
 
-Requires the AWS CLI and Git upstream access. If AWS authentication is expired, the action invokes `aws login`; no credentials are stored in this repo.
+Requires the AWS CLI and Git upstream access. Dashboard deployments receive `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` from the hub vault secrets `aws-deploy-access-key-id` and `aws-deploy-secret-access-key`, configured under **Settings → Security → Vault → Configure AWS**. The action verifies the credentials before uploading and fails with a vault configuration message if they are incomplete or rejected. For permanent keys it removes stale session tokens and profiles from the AWS CLI environment. When neither key is present, local runs use the existing AWS CLI session, falling back to remote `aws login` or SSO login if needed. All AWS commands explicitly use `eu-west-2`.
 
 - Bucket/prefix: `s3://baffledcat.com/exoplanetviewer/`
 - Public entry: https://baffledcat.com/exoplanetviewer/index.html

@@ -5,6 +5,9 @@ import { execFileSync } from "node:child_process";
 import { compareToLocal, describe, exportRoot, highestRelease, packageBuild,
   prepareDir, requireClean, root, writeManifest } from "./lib/build.mjs";
 import { assertHeadOnUpstream, claimVersion, commitCount, formatVersion, sourceOf } from "../scripts/release-version.mjs";
+import { createAws } from "./lib/aws.mjs";
+
+const { aws, ensureSession } = createAws({ cwd: root });
 
 const source = sourceOf(root);
 requireClean(source);
@@ -21,16 +24,7 @@ const dir = prepareDir(path.join(exportRoot, `Version${n}`));
 await packageBuild({ dir, version });
 compareToLocal(writeManifest(dir, { version, n, c, source }));
 
-function aws(args) {
-  execFileSync("aws", args, { cwd: root, stdio: "inherit", windowsHide: true });
-}
-try {
-  execFileSync("aws", ["sts", "get-caller-identity"], { stdio: "ignore", windowsHide: true });
-} catch {
-  console.log("AWS authentication required. Complete aws login in the browser.");
-  aws(["login"]);
-  execFileSync("aws", ["sts", "get-caller-identity"], { stdio: "ignore", windowsHide: true });
-}
+ensureSession();
 const destination = "s3://baffledcat.com/exoplanetviewer/";
 const cache = "public, max-age=31536000, immutable";
 aws(["s3", "sync", dir, destination, "--delete", "--exclude", "index.html", "--exclude", "*.json.gz", "--cache-control", cache]);
